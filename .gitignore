@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vite/
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# WebStorm
+.idea/
+*.iml
+
+# Logs
+*.log

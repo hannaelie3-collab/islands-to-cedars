@@ -1,0 +1,98 @@
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import fastifyStatic from '@fastify/static';
+
+const clientBuild = new URL('../../dist/client/', import.meta.url);
+const serverBuild = new URL('../../dist/server/entry-server.js', import.meta.url);
+const sourceTemplate = new URL('../../index.html', import.meta.url);
+
+async function productionRenderer(app) {
+  const [template, { render }] = await Promise.all([
+    readFile(new URL('index.html', clientBuild), 'utf8'),
+    import(serverBuild.href),
+  ]);
+
+  await app.register(fastifyStatic, {
+    root: fileURLToPath(clientBuild),
+    wildcard: false,
+    serveDotFiles: false,
+    globIgnore: ['index.html', '**/index.html'],
+  });
+
+  return { render, getTemplate: () => template };
+}
+
+async function developmentRenderer(app) {
+  const { createServer } = await import('vite');
+  const vite = await createServer({
+    root: fileURLToPath(new URL('../../', import.meta.url)),
+    configLoader: 'native',
+    appType: 'custom',
+    server: { middlewareMode: true, ws: { server: app.server } },
+  });
+  app.addHook('preClose', () => vite.close());
+
+  app.addHook('onRequest', async (request, reply) => {
+    await new Promise((resolve, reject) => {
+      const response = reply.raw;
+      function cleanup() {
+        response.off('finish', handled);
+        response.off('close', handled);
+      }
+      function handled() {
+        cleanup();
+        reply.hijack();
+        resolve();
+      }
+      response.once('finish', handled);
+      response.once('close', handled);
+      vite.middlewares(request.raw, response, (error) => {
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+  });
+
+  return {
+    async render(request) {
+      try {
+        const { render } = await vite.ssrLoadModule('/client/entry-server.jsx');
+        return await render(request);
+      } catch (error) {
+        vite.ssrFixStacktrace(error);
+        throw error;
+      }
+    },
+    async getTemplate(url) {
+      return vite.transformIndexHtml(url, await readFile(sourceTemplate, 'utf8'));
+    },
+  };
+}
+
+export default async function ssr(app, { development }) {
+  const { render, getTemplate } = await (development
+    ? developmentRenderer(app)
+    : productionRenderer(app));
+
+  app.get('/*', { schema: { hide: true } }, async (request, reply) => {
+    const url = new URL('http://localhost' + request.raw.url);
+    if (/^\/(api|assets|docs)(\/|$)/.test(url.pathname)) {
+      return reply.callNotFound();
+    }
+
+    const result = await render(new Request(url, {
+      method: request.method,
+      headers: request.headers,
+    }));
+    if (result instanceof Response) {
+      result.headers.forEach((value, name) => reply.header(name, value));
+      return reply.code(result.status).send(await result.text());
+    }
+
+    const html = (await getTemplate(request.raw.url))
+      .replace('<!--app-head-->', () => result.head)
+      .replace('<!--app-html-->', () => result.html);
+    return reply.code(result.status).type('text/html; charset=utf-8').send(html);
+  });
+}
