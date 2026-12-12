@@ -1,15 +1,1 @@
-import './styles/global.css';
-import { hydrateRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { routes } from './routes.jsx';
-
-const router = createBrowserRouter(routes);
-const queryClient = new QueryClient();
-
-hydrateRoot(
-  document.getElementById('root'),
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>,
-);
+import React from 'react';import {hydrateRoot} from 'react-dom/client';import {createBrowserRouter,RouterProvider} from 'react-router-dom';import {QueryClient} from '@tanstack/react-query';import {routes} from './routes';import AppProviders from './providers/AppProviders';import './styles/global.css';const router=createBrowserRouter(routes);hydrateRoot(document.getElementById('root'),<AppProviders client={new QueryClient()}><RouterProvider router={router}/></AppProviders>);

@@ -1,0 +1,1 @@
+import {QueryClientProvider} from '@tanstack/react-query';import {TooltipProvider} from '@/components/ui/tooltip';import {Toaster} from '@/components/ui/sonner';export default function AppProviders({client,children}){return <QueryClientProvider client={client}><TooltipProvider>{children}<Toaster/></TooltipProvider></QueryClientProvider>}

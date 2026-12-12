@@ -1,15 +1,5 @@
-import Home from './pages/home/index.jsx';
-import About from './pages/about/index.jsx';
-import NotFound from './pages/errors/not-found.jsx';
-
-export const routes = [
-  { id: 'home', path: '/', Component: Home, handle: { title: 'Islands to Cedars' } },
-  { id: 'about', path: '/about', Component: About, handle: { title: 'About | Islands to Cedars' } },
-  {
-    id: 'not-found',
-    path: '*',
-    loader: () => new Response(null, { status: 404 }),
-    Component: NotFound,
-    handle: { title: 'Page not found | Islands to Cedars' },
-  },
-];
+import StaffLogin from './pages/staff';
+import PublicLayout from './layouts/PublicLayout';import Home from './pages/home';import About from './pages/about';import NotFound from './pages/errors/not-found';import {Services,Service,Catalog} from './pages/catalog';import Booking from './pages/booking';import {Cart,Checkout} from './pages/commerce';import {Auth,Account} from './pages/account';import Admin from './pages/admin';import {Contact,FAQ} from './pages/info';import {Navigate,useLocation} from 'react-router-dom';import {useSession} from './stores/session';
+function Gate({children}){const customer=useSession(s=>s.customer);const loc=useLocation();return customer?children:<Auth register returnTo={loc.pathname+loc.search}/>}
+const route=(path,element,title)=>({path,element,handle:{title:title+' | Islands to Cedars'}});const gated=(path,element,title)=>route(path,<Gate>{element}</Gate>,title);
+export const routes=[route('/staff/login',<StaffLogin/>,'Staff sign in'),route('/admin/:section?',<Admin/>,'Administration'),{element:<PublicLayout/>,children:[route('/',<Home/>,'Home'),route('/about',<About/>,'About'),route('/services',<Services/>,'Services'),route('/services/:kind/:id?',<Service/>,'Services'),route('/artists',<Service artist/>,'Artists'),gated('/menu',<Booking/>,'Cuisines'),gated('/shop/:slug?',<Catalog kind="products"/>,'Store'),gated('/booking',<Booking/>,'Booking'),route('/cart',<Cart/>,'Cart'),route('/checkout',<Checkout/>,'Checkout'),route('/login',<Auth/>,'Login'),route('/register',<Auth register/>,'Register'),gated('/account',<Account/>,'Account'),...['bookings','orders','profile','notifications'].map(x=>gated('/account/'+x+'/:id?',<Account section={x}/>,x)),route('/account/messages',<Navigate to='/account' replace/>,'Account'),route('/contact',<Contact/>,'Contact'),route('/faq',<FAQ/>,'FAQ'),{...route('*',<NotFound/>,'Page not found'),loader:()=>new Response(null,{status:404})}]}];export default routes;

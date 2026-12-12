@@ -1,10 +1,1 @@
-import { Link } from 'react-router-dom';
-
-export default function NotFound() {
-  return (
-    <main>
-      <h1>Page not found</h1>
-      <Link to="/">Home</Link>
-    </main>
-  );
-}
+import {Heading,Action} from '../../components/common/ui';export default function NotFound(){return <section className="wrap section"><Heading eyebrow="404" title="Page not found"/><Action to="/">Return home</Action></section>}

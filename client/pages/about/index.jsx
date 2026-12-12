@@ -1,10 +1,1 @@
-import { Link } from 'react-router-dom';
-
-export default function About() {
-  return (
-    <main>
-      <h1>About Islands to Cedars</h1>
-      <Link to="/">Home</Link>
-    </main>
-  );
-}
+import {Heading,Action} from '../../components/common/ui';export default function About(){return <section className="wrap section narrow"><Heading eyebrow="OUR STORY" title="Hospitality begins at home">Islands to Cedars brings culinary experiences and home services together.</Heading><p>Our approach is built around your needs, from a family meal to a special celebration or a freshly cleaned home.</p><Action to="/services">Explore our services</Action></section>}
