@@ -1,5 +1,7 @@
 import { defineConfig } from '@mikro-orm/mariadb';
+import { identityMappings } from './server/infrastructure/persistence/mappings/identity/index.js';
 import { Migrator } from '@mikro-orm/migrations';
+import { ESMMigrationGenerator } from './server/infrastructure/persistence/esm-migration-generator.js';
 
 export default defineConfig({
     host: process.env.DB_HOST,
@@ -8,11 +10,7 @@ export default defineConfig({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
 
-    entities: [],
-
-    discovery: {
-        warnWhenNoEntities: false
-    },
+    entities: identityMappings,
 
     pool: {
         min: Number(process.env.DB_POOL_MIN),
@@ -22,12 +20,13 @@ export default defineConfig({
     extensions: [Migrator],
 
     migrations: {
-        path: './server/database/migrations',
-        emit: 'js'
+        path: './server/infrastructure/persistence/migrations',
+        emit: 'js',
+        generator: ESMMigrationGenerator
     },
 
     seeder: {
-        path: './server/database/seeders',
+        path: './server/infrastructure/persistence/seeders',
         emit: 'js'
     },
 

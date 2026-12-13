@@ -250,3 +250,7 @@ npx vitest run --coverage
 Build the browser and SSR bundles locally or in CI, run tests, and deploy production artifacts and dependencies. Fastify serves both bundles and REST APIs. Configure production secrets separately, use a bounded database connection pool, and run migrations deliberately.
 
 The design targets the reported 1 GB RAM allowance. Actual memory consumption, Node.js startup configuration, hosting proxy behavior and support for persistent application processes must be verified before deployment. Manual SSR integration, asset manifests, secure hydration, SEO metadata and error/status handling remain implementation work. The structure is a proposed architecture, not a completed or benchmarked application.
+
+## 11. Release 0.2 architecture revision
+
+New identity code follows DDD: `server/domain` (framework-independent entities and values), `server/application` (use cases), `server/infrastructure/persistence` (EntitySchema mappings, repositories, migrations and seeders). Existing `server/routes` and plugins remain in place until presentation refactoring is necessary. Manual constructor injection, no CQRS or DI container. Association mutations and resource-level authorization will be coordinated by application services. One process and database. See RELEASE-0.2.md for limitations and commands.

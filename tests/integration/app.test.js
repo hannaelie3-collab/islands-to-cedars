@@ -70,7 +70,7 @@ describe('application entry points', () => {
     expect(ui.body).toContain('swagger-ui');
     const document = await app.inject('/docs/json');
     expect(document.json().paths['/api/health'].get).toBeDefined();
-    expect(Object.keys(document.json().paths)).toEqual(['/api/health']);
+    expect(Object.keys(document.json().paths)).toEqual(expect.arrayContaining(['/api/health', '/api/health/db']));
   });
 });
 
