@@ -1,3 +1,4 @@
+import commerceRoutes from "./routes/commerce.js";
 import catalogRoutes from "./routes/catalog.js";
 import { canonicalOriginDecision } from './infrastructure/auth/canonical-origin.js';
 import usersRoutes from './routes/users.js';
@@ -25,6 +26,7 @@ export async function buildApp(options = {}, { development = false } = {}) {
     await app.register(auth, { development });
     await app.register(usersRoutes);
     await app.register(catalogRoutes);
+    await app.register(commerceRoutes);
     await app.register(healthRoutes, { prefix: '/api' });
     await registerSwaggerUi(app);
     await app.register(ssr, { development });

@@ -1,0 +1,4 @@
+async function request(path,method='GET',body){let response=await fetch('/api/v1/commerce/'+path,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(response.status===401){const refresh=await fetch('/api/v1/auth/refresh',{method:'POST'});if(refresh.ok)response=await fetch('/api/v1/commerce/'+path,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});}const data=await response.json();if(!response.ok)throw new Error(data.message||data.error||'Request failed');return data;}
+
+let writes=Promise.resolve();
+export function commerce(path,method="GET",body){if(method==="GET")return request(path,method,body);const next=writes.catch(()=>{}).then(()=>request(path,method,body));writes=next;return next;}

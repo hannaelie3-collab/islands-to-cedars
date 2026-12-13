@@ -1,0 +1,2 @@
+import {Migration} from '@mikro-orm/migrations';
+export class Migration20261213180000 extends Migration {async up(){this.addSql('create table `commerce_records` (`id` varchar(36) not null, `owner` varchar(36) not null, `kind` varchar(20) not null, `data` json not null, `created_at` datetime not null, primary key (`id`), index `commerce_records_owner_index` (`owner`), index `commerce_records_kind_index` (`kind`)) default character set utf8mb4 engine = InnoDB;');}async down(){this.addSql('drop table `commerce_records`;');}}

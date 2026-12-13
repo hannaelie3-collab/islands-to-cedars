@@ -1,3 +1,4 @@
+import {commerceMappings} from "./server/infrastructure/persistence/mappings/commerce/index.js";
 import {catalogMappings} from "./server/infrastructure/persistence/mappings/catalog/index.js";
 import { defineConfig } from '@mikro-orm/mariadb';
 import { identityMappings } from './server/infrastructure/persistence/mappings/identity/index.js';
@@ -11,7 +12,7 @@ export default defineConfig({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
 
-    entities: [...identityMappings,...catalogMappings],
+    entities: [...identityMappings,...catalogMappings,...commerceMappings],
 
     pool: {
         min: Number(process.env.DB_POOL_MIN),

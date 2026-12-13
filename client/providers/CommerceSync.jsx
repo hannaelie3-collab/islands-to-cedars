@@ -1,0 +1,4 @@
+import {useEffect} from 'react';
+import {commerce} from '../api/commerce';
+import {toast} from 'sonner';
+export default function CommerceSync({session,identity}){useEffect(()=>{if(!identity)return;let alive=true,unsubscribe;const initial=session.getState();commerce('cart').then(data=>{if(!alive)return;const current=session.getState();if(current.cart===initial.cart&&current.saved===initial.saved)session.setState(data);else commerce('cart','PUT',{cart:current.cart,saved:current.saved}).catch(e=>toast.error(e.message));unsubscribe=session.subscribe((s,prev)=>{if(s.submitting|| (s.cart===prev.cart&&s.saved===prev.saved))return;const snapshot={cart:s.cart,saved:s.saved};commerce('cart','PUT',snapshot).catch(e=>toast.error(e.message));});}).catch(e=>toast.error(e.message));for(const kind of ['orders','bookings'])commerce(kind).then(data=>{if(alive)session.setState({[kind]:data});}).catch(()=>{});return()=>{alive=false;unsubscribe?.();};},[session,identity]);return null;}
