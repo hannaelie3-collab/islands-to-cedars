@@ -1,3 +1,5 @@
+import {CatalogItem} from '../domain/catalog/item.js';
+import {publicCatalog} from '../application/catalog/service.js';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import fastifyStatic from '@fastify/static';
@@ -55,10 +57,10 @@ async function developmentRenderer(app) {
   });
 
   return {
-    async render(request) {
+    async render(request, identity, catalog) {
       try {
         const { render } = await vite.ssrLoadModule('/client/entry-server.jsx');
-        return await render(request);
+        return await render(request, identity, catalog);
       } catch (error) {
         vite.ssrFixStacktrace(error);
         throw error;
@@ -81,10 +83,19 @@ export default async function ssr(app, { development }) {
       return reply.callNotFound();
     }
 
+    reply.header('Cache-Control', 'private, no-store');
+    const identity = await app.resolvePageIdentity(request, reply);
+    if (/^\/admin(?:\/|$)/.test(url.pathname)) {
+      if (!identity) return reply.redirect('/staff/login');
+      const role = identity.roles.includes('admin') ? 'admin' : identity.roles.find(role => ['booking','store','accountant','chef','cleaner'].includes(role));
+      const section = url.pathname.split('/')[2] || '';
+      const sections = { booking: ['calendar','bookings','quotations','menu','jobs'], store: ['products','orders'], accountant: ['payments'], chef: ['jobs'], cleaner: ['jobs'] };
+      if (!role || (role !== 'admin' && !['','messages','notifications',...(sections[role] || [])].includes(section))) return reply.code(403).type('text/plain').send('Access denied');
+    }
     const result = await render(new Request(url, {
       method: request.method,
       headers: request.headers,
-    }));
+    }), identity, async key => publicCatalog(await app.orm.em.find(CatalogItem, {}), key));
     if (result instanceof Response) {
       result.headers.forEach((value, name) => reply.header(name, value));
       return reply.code(result.status).send(await result.text());

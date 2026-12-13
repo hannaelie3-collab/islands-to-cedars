@@ -1,0 +1,5 @@
+import {CatalogItem} from '../../../domain/catalog/item.js';
+import {products,cuisines} from '../../../../client/mocks/catalog.js';
+import {createHash} from 'node:crypto';
+const idFor=key=>{const h=createHash('sha256').update(key).digest('hex');return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;};
+export class CatalogSeeder {async run(em){await em.transactional(async tx=>{async function add(kind,key,input){const id=idFor(kind+':'+key);if(!await tx.findOne(CatalogItem,{id}))tx.persist(new CatalogItem(kind,input,id));return id;}for(const p of products)await add('products',p.id,{...p,madeToOrder:true});const ingredients=new Map();for(const c of cuisines){const parentId=await add('cuisines',c.id,c);for(const g of c.categories){const group=await add('categories',c.id+g.name,{name:g.name,parentId});for(const d of g.items){const ids=[];for(const name of d.ingredients){if(!ingredients.has(name))ingredients.set(name,await add('ingredients',name,{name}));ids.push(ingredients.get(name));}await add('dishes',c.id+d.id,{name:d.name,parentId:group,ingredients:ids});}}}await tx.flush();});}}

@@ -1,0 +1,4 @@
+import {CatalogItem} from '../../domain/catalog/item.js';
+export const dto=x=>({...x,price:Number(x.price)});
+export function publicCatalog(rows,key){const live=rows.filter(x=>x.active);const of=k=>live.filter(x=>x.kind===k);if(key==='products')return of(key).map(dto);if(key==='cuisines')return of(key).map(c=>({...dto(c),categories:of('categories').filter(g=>g.parentId===c.id).map(g=>({...dto(g),items:of('dishes').filter(d=>d.parentId===g.id).map(d=>({...dto(d),ingredients:of('ingredients').filter(i=>d.ingredients.includes(i.id)).map(i=>i.name)}))}))}));return [];}
+export async function validateReferences(em,item){const bad=()=>{throw Object.assign(new Error('Invalid catalog reference'),{statusCode:400});};if(item.parentId&&!await em.findOne(CatalogItem,{id:item.parentId,kind:item.kind==='categories'?'cuisines':'categories'}))bad();for(const id of item.ingredients)if(!await em.findOne(CatalogItem,{id,kind:'ingredients'}))bad();}

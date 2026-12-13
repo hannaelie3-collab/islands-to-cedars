@@ -1,0 +1,2 @@
+# 0.5 stabilization preview
+Canonical host enforcement before authentication, sanitized OAuth failure logging, and reduced dialog animation. No schema changes. Existing catalog and notifications remain prototypes. Full catalog persistence and dedicated cart refactor are not included. Unit suite: 15 passed on Node 22.16.0. Browser, Fastify integration and production build not verified in this environment. Reverse proxy must preserve canonical Host; noncanonical writes return 421. Health checks must use canonical Host.

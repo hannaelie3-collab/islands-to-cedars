@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { canonicalOriginDecision as decide } from '../../server/infrastructure/auth/canonical-origin.js';
+const origin = 'http://localhost:3000';
+const request = (host, url = '/account', method = 'GET') => ({host,url,method});
+test('canonical host is accepted', () => assert.equal(decide(request('localhost:3000'),origin),null));
+test('IP OAuth initiation redirects before state cookie creation', () => assert.deepEqual(decide(request('127.0.0.1:3000','/api/v1/auth/google?next=%2Faccount'),origin),{status:307,location:origin+'/api/v1/auth/google?next=%2Faccount'}));
+test('noncanonical writes are rejected', () => assert.deepEqual(decide(request('127.0.0.1:3000','/api/v1/auth/refresh','POST'),origin),{status:421}));
+test('host injection cannot change redirect destination', () => assert.equal(decide(request('evil.test'),origin).location,origin+'/account'));
+test('ambiguous request targets are rejected', () => {for(const url of ['//evil.test','/\\evil.test','https://evil.test','/\nevil.test']) assert.equal(decide(request('evil.test',url),origin).status,400);});

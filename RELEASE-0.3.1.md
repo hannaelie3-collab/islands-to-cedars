@@ -1,0 +1,7 @@
+# 0.3.1 — SSR and identity stabilization
+
+Merge into 0.3, keep .env and .git. Add ADMIN_EMAIL to .env and start with npm run dev. Sign out and back in with verified Google account. Existing account is promoted, not recreated. Bootstrap runs only in --dev mode outside NODE_ENV=production; the persisted grant remains until explicitly revoked. No migration or dependency changes.
+
+SSR resolves identity before rendering, uses per-render Zustand stores (including chat), serializes only the public identity profile and query cache with HTML escaping, and disables document caching. Catalog queries are prefetched. Public booking/menu/shop are accessible. Staff document requests are checked server-side; React guards remain for client navigation. API permission hook retained; business APIs do not exist yet. Refresh cookie now uses root path so SSR can rotate expired sessions; legacy cookie cleared on login/refresh/logout. Existing users should sign out and back in. Cross-site document requests do not rotate refresh tokens.
+
+Known limitations: business data and staff management remain frontend-only prototypes; do not use for real orders or role changes. Refresh rotation across concurrent tabs and long-lived client-side navigation need further integration testing. Production build, hydration, live Google and MariaDB tests were not run in the editing environment. Five existing dependency-free unit tests passed. Added public SSR integration test, pending execution locally.
