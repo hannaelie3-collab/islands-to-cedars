@@ -18,7 +18,7 @@ async function productionRenderer(app) {
     root: fileURLToPath(clientBuild),
     wildcard: false,
     serveDotFiles: false,
-    globIgnore: ['index.html', '**/index.html'],
+    globIgnore: ['index.html', '**/index.html', 'uploads/**'],
   });
 
   return { render, getTemplate: () => template };
@@ -77,9 +77,10 @@ export default async function ssr(app, { development }) {
     ? developmentRenderer(app)
     : productionRenderer(app));
 
+  if (!development) await app.register(fastifyStatic,{root:fileURLToPath(new URL('../../public/uploads/',import.meta.url)),prefix:'/uploads/',decorateReply:false,serveDotFiles:false});
   app.get('/*', { schema: { hide: true } }, async (request, reply) => {
     const url = new URL('http://localhost' + request.raw.url);
-    if (/^\/(api|assets|docs)(\/|$)/.test(url.pathname)) {
+    if (/^\/(api|assets|docs|uploads)(\/|$)/.test(url.pathname)) {
       return reply.callNotFound();
     }
 

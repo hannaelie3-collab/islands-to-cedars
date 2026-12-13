@@ -1,6 +1,6 @@
 {
   "name": "islands-to-cedars",
-  "version": "0.7.0",
+  "version": "0.7.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,8 @@
     "build": "vite build && vite build --ssr client/entry-server.jsx --outDir dist/server",
     "start": "node --env-file-if-exists=.env server/index.js",
     "test": "npm run build && node --env-file=.env node_modules/vitest/vitest.mjs run",
-    "test:unit": "node --test tests/unit/*.node.js"
+    "test:unit": "node --test tests/unit/*.node.js",
+    "seed:media": "node --env-file=.env scripts/seed-media.js"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

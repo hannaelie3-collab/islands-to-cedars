@@ -8,6 +8,7 @@ import auth from './plugins/auth.plugin.js';
 import database from './plugins/database.plugin.js';
 import ssr from './plugins/ssr.plugin.js';
 import healthRoutes from './routes/health.js';
+import media from './routes/media.js';
 import helmet from '@fastify/helmet';
 
 export async function buildApp(options = {}, {development = false} = {}) {
@@ -37,6 +38,8 @@ export async function buildApp(options = {}, {development = false} = {}) {
         await app.register(auth, {development});
         await app.register(usersRoutes);
         await app.register(catalogRoutes);
+        await app.register(media);
+        app.get('/robots.txt',async(req,reply)=>reply.type('text/plain').send(await (await import('node:fs/promises')).readFile(new URL('../public/robots.txt',import.meta.url),'utf8')));
         await app.register(commerceRoutes);
         await app.register(healthRoutes, {prefix: '/api'});
         await registerSwaggerUi(app);

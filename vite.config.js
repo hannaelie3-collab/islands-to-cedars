@@ -12,5 +12,5 @@ export default defineConfig({
   },
   envDir: false,
   envPrefix: [],
-  build: { outDir: 'dist/client' },
+  build: { copyPublicDir: false, outDir: 'dist/client' },
 });
