@@ -1,3 +1,4 @@
+import workforce from './workforce.js';
 import {LockMode} from '@mikro-orm/core';
 import {CommerceRecord,normalizeCart,contactOf,orderItems,bookingItem,fail} from '../domain/commerce.js';
 import {CatalogItem} from '../domain/catalog/item.js';
@@ -6,6 +7,7 @@ const empty=()=>({cart:[],saved:{shopping:[],reservation:[]}});
 const view=r=>({...r.data,id:r.id,owner:r.owner,createdAt:r.createdAt});
 export default async function commerceRoutes(app){
  const base='/api/v1/commerce';
+ await workforce(app);
  const guard=permission=>async(req,reply)=>{await app.requirePermission(permission)(req,reply);reply.header('Cache-Control','no-store');if(req.method!=='GET'&&req.headers.origin!==new URL(process.env.APP_URL||'http://localhost:3000').origin)fail('Invalid origin',403);};
  const tx=(req,fn)=>app.orm.em.transactional(async em=>{await em.findOneOrFail(User,req.identity.id,{lockMode:LockMode.PESSIMISTIC_WRITE});return fn(em,req.identity.id);});
  const cartRow=(em,owner)=>em.findOne(CommerceRecord,{owner,kind:'cart'});

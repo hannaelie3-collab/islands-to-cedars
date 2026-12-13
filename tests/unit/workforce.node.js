@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {interval,overlaps,quoteOf,checkAssignment} from '../../server/domain/workforce.js';
+test('schedule overlap handles midnight and adjacent shifts',()=>{const a=interval('2027-01-01','23:00',2);assert(overlaps(a,interval('2027-01-02','00:00',1)));assert(!overlaps(a,interval('2027-01-02','01:00',1)));});
+test('quotation deposit cannot exceed total',()=>{assert.throws(()=>quoteOf({amountCents:100,depositCents:101}));assert.equal(quoteOf({amountCents:100,depositCents:50}).status,'Offered');});
+test('cleaner assignment requires availability and rejects overlap',()=>{const p={active:true,role:'cleaner',availability:[{date:'2027-01-01',start:'09:00',hours:8}]};const i={service:'cleaning',date:'2027-01-01',time:'10:00',cleaningHours:2};const slot=checkAssignment(p,i,[],[]);assert.throws(()=>checkAssignment(p,i,[],[slot]));});
