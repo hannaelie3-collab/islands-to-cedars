@@ -1,3 +1,4 @@
+import accounting from './accounting.js';
 import payments from './payments.js';
 import {financialLock,pricing} from '../application/payments/service.js';
 import workforce from './workforce.js';
@@ -12,6 +13,7 @@ export default async function commerceRoutes(app){
  const base='/api/v1/commerce';
  await workforce(app);
  await payments(app);
+ await accounting(app);
  const guard=permission=>async(req,reply)=>{await app.requirePermission(permission)(req,reply);reply.header('Cache-Control','no-store');if(req.method!=='GET'&&req.headers.origin!==new URL(process.env.APP_URL||'http://localhost:3000').origin)fail('Invalid origin',403);};
  const tx=(req,fn)=>app.orm.em.transactional(async em=>{await financialLock(em);await em.findOneOrFail(User,req.identity.id,{lockMode:LockMode.PESSIMISTIC_WRITE});return fn(em,req.identity.id);});
  const cartRow=(em,owner)=>em.findOne(CommerceRecord,{owner,kind:'cart'});
