@@ -18,6 +18,7 @@ function inject(app, url) {
 }
 
 beforeAll(() => {
+    process.env.PAYMENT_GATEWAY = 'disabled';
     process.env.JWT_SECRET ||= 'test-only-secret-not-for-production-123456';
     process.env.GOOGLE_CLIENT_ID ||= 'test-client';
     process.env.GOOGLE_CLIENT_SECRET ||= 'test-secret';

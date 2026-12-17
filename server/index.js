@@ -1,9 +1,10 @@
 import { buildApp } from './app.js';
 import { readServerEnv } from './config/env.js';
+import {loggerOptions} from './config/logging.js';
 
 const { host, port } = readServerEnv();
 const development = process.argv.includes('--dev');
-const app = await buildApp({ logger: true }, { development });
+const app = await buildApp({ logger: loggerOptions }, { development });
 
 try {
   await app.listen({ host, port });

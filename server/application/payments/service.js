@@ -13,4 +13,4 @@ export const summary=(record,payments)=>paymentSummary(record.data,record.kind,p
 export async function getRecord(em,id){const record=await em.findOne(CommerceRecord,{id,kind:{$in:['orders','bookings']}});if(!record)fail('Not found',404);return record;}
 export function canRead(req,record){if(record.owner!==req.identity.id&&!req.identity.roles.includes('admin')&&!req.identity.permissions.includes('payment.manage')&&!(record.kind==='orders'&&req.identity.permissions.includes('order.manage'))&&!(record.kind==='bookings'&&req.identity.permissions.includes('booking.manage')))fail('Not found',404);}
 export function admin(req){if(!req.identity.roles.includes('admin'))fail('Administrator required',403);}
-export const paymentView=p=>({...view(p),hasEvidence:!!p.data.evidenceId});
+export const paymentView=p=>{const data=view(p);if(data.gateway){const {provider,state,testOnly}=data.gateway;data.gateway={provider,state,testOnly};}return {...data,hasEvidence:!!p.data.evidenceId};};

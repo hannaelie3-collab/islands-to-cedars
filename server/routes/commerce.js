@@ -1,3 +1,4 @@
+import gateway from './gateway.js';
 import accounting from './accounting.js';
 import payments from './payments.js';
 import {financialLock,pricing} from '../application/payments/service.js';
@@ -9,11 +10,12 @@ import {CatalogItem} from '../domain/catalog/item.js';
 import {User} from '../domain/identity/entities/user.js';
 const empty=()=>({cart:[],saved:{shopping:[],reservation:[]}});
 const view=r=>({...r.data,id:r.id,owner:r.owner,createdAt:r.createdAt,...(r.kind==='bookings'&&r.data.quote?{quoteRevision:quoteRevision(r.data.quote)}:{})});
-export default async function commerceRoutes(app){
+export default async function commerceRoutes(app,options={}){
  const base='/api/v1/commerce';
  await workforce(app);
  await payments(app);
  await accounting(app);
+ await gateway(app,options);
  const guard=permission=>async(req,reply)=>{await app.requirePermission(permission)(req,reply);reply.header('Cache-Control','no-store');if(req.method!=='GET'&&req.headers.origin!==new URL(process.env.APP_URL||'http://localhost:3000').origin)fail('Invalid origin',403);};
  const tx=(req,fn)=>app.orm.em.transactional(async em=>{await financialLock(em);await em.findOneOrFail(User,req.identity.id,{lockMode:LockMode.PESSIMISTIC_WRITE});return fn(em,req.identity.id);});
  const cartRow=(em,owner)=>em.findOne(CommerceRecord,{owner,kind:'cart'});

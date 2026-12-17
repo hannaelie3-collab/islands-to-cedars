@@ -90,7 +90,7 @@ export default async function ssr(app, { development }) {
       if (!identity) return reply.redirect('/staff/login');
       const role = identity.roles.includes('admin') ? 'admin' : identity.roles.find(role => ['booking','store','accountant','chef','cleaner'].includes(role));
       const section = url.pathname.split('/')[2] || '';
-      const sections = { booking: ['calendar','bookings','quotations','menu','jobs'], store: ['products','orders'], accountant: ['payments'], chef: ['jobs'], cleaner: ['jobs'] };
+      const sections = { booking: ['calendar','bookings','quotations','menu','jobs'], store: ['products','orders'], accountant: ['payments','accounting'], chef: ['jobs'], cleaner: ['jobs'] };
       if (!role || (role !== 'admin' && !['','messages','notifications',...(sections[role] || [])].includes(section))) return reply.code(403).type('text/plain').send('Access denied');
     }
     const result = await render(new Request(url, {
